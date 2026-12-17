@@ -10,18 +10,18 @@ function overview(){
  const fl=st.t.ov,key=p=>Math.max(sum(p.import),sum(p.export)),mx=Math.max(...P.map(key));
  const ord=P.map((p,i)=>[p,i]).sort((a,b)=>key(b[0])-key(a[0]));
  const bars=ord.map(([p,i])=>{const I=sum(p.import),E=sum(p.export),n=E-I;
-  return `<button class="div" data-act="open" data-k="${i}" aria-label="Open ${esc(p.name)}"><span>${esc(p.name)}</span><span class="ax"><i style="right:50%;width:${I/mx*50}%;background:var(--imp)" data-tip="${esc(p.name)} imports ${M[0]}–${M[LM]}: ${f1(I)}"></i><i style="left:50%;width:${E/mx*50}%;background:var(--exp)" data-tip="${esc(p.name)} exports ${M[0]}–${M[LM]}: ${f1(E)}"></i></span><span class="n ${n>=0?'up':'dn'}">${sg(n)}</span></button>`}).join('');
+  return `<button class="div" data-act="open" data-k="${i}" aria-label="Open ${esc(p.name)}"><span>${esc(p.name)}</span><span class="ax"><i style="right:50%;width:${I/mx*50}%;background:var(--imp)" data-tip="${esc(p.name)} imports ${M[0]}–${M[LM]}: ${f1(I)}"></i><i style="left:50%;width:${E/mx*50}%;background:var(--exp)" data-tip="${esc(p.name)} exports ${M[0]}–${M[LM]}: ${f1(E)}"></i></span><span class="n ${n>=0?'up':'dn'}">${sgm(n,2)}</span></button>`}).join('');
  let rows='';for(const g of ['Flat','Coated','Long']){rows+=`<tr class="grp"><td colspan="${M.length+2}">${GN[g]}</td></tr>`;
   P.forEach((p,i)=>{if(p.group!==g)return;rows+=`<tr class="hit" data-act="open" data-k="${i}"><td>${esc(p.name)}</td>`+p[fl].map((v,j)=>`<td class="num">${j===LM?'<b>'+fmt1(v)+'</b>':fmt1(v)}</td>`).join('')+`<td class="num"><b>${fmt1(sum(p[fl]))}</b></td></tr>`})}
- return `<section class="sec"><h2>Imports and exports by product</h2><p class="note">${M[0]}–${M[LM]} 2026, '000 tonnes. Imports run left, exports right; the figure at the end is net exports. Click a product to open it.</p>
+ return `<section class="sec"><h2>Imports and exports by product</h2><p class="note">${M[0]}–${M[LM]} 2026, million tonnes (Mt). Imports run left, exports right; the figure at the end is net exports. Click a product to open it.</p>
  <div class="leg"><span><i style="background:var(--imp)"></i>Imports</span><span><i style="background:var(--exp)"></i>Exports</span></div>${bars}</section>
  <section class="sec"><h3>Month by month</h3><div class="ctl" style="margin-top:8px">${seg('ov',[['import','Imports'],['export','Exports']],fl,'Flow')}</div>
  <div class="scroll"><table><thead><tr><th class="l">Product</th>${M.map(m=>`<th>${m}</th>`).join('')}<th>${M[0]}–${M[LM]}</th></tr></thead><tbody>${rows}</tbody></table></div>
  <p class="caveat"><b>Note.</b> GP/GC includes galvalume (BGL). PPGL/PPGI is the colour-coated line. JPC does not report TMT separately, so Bars &amp; Rods stands in for it.</p></section>`}
 
-function colChart(p){const W=640,H=250,l=46,b=28,t=18,n=M.length,mx=Math.max(...p.import,...p.export,1),nice=niceMax(mx);
+function colChart(p){const W=640,H=250,l=46,b=28,t=18,n=M.length,mx=Math.max(...p.import,...p.export,1),step=[5,10,20,25,50,100,200,250,500,1000,2000].find(k=>mx/k<=5)||5000,nice=Math.ceil(mx/step)*step;
  const y=v=>t+(H-t-b)*(1-v/nice),gw=(W-l-8)/n;let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Monthly imports and exports of ${esc(p.name)}">`;
- for(let i=0;i<=4;i++){const v=nice*i/4;s+=`<line x1="${l}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule-soft)"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end">${f1(v)}</text>`}
+ for(let v=0;v<=nice+1e-6;v+=step){s+=`<line x1="${l}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule-soft)"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end">${mt(v,step<50?3:2)}</text>`}
  M.forEach((m,i)=>{const x0=l+i*gw+gw*.12,bw=gw*.36;
   [['import','--imp',0],['export','--exp',1]].forEach(([k,c,j])=>{const v=p[k][i],h=y(0)-y(v);
    s+=`<rect x="${x0+j*(bw+2)}" y="${y(v)}" width="${bw}" height="${Math.max(h,0)}" fill="var(${c})" data-tip="${m} ${k}: ${f1(v)}"/><text ${i===LM?'class="v"':''} x="${x0+j*(bw+2)+bw/2}" y="${y(v)-5}" text-anchor="middle">${f1(v)}</text>`});
@@ -45,14 +45,14 @@ function prodVal(S,q,per){
 function prodPanel(p){const keys=(PK[p.name]||[p.name]).filter(k=>D.production[k]);
  if(!keys.length)return `<div><h3>Producer wise</h3><p class="note">JPC does not publish a producer split for this item.</p></div>`;
  const per=st.t.pper,opts=[['cum',PL[CUM]]].concat(PM.slice().reverse().map(m=>[m[1],m[1]]));
- let h=`<div><h3>Producer wise</h3><p class="note">Production, '000 t. Plant-wise totals reported by JPC.</p><div class="ctl" style="margin-top:10px">${seg('pp',opts,per,'Period')}</div>`;
+ let h=`<div><h3>Producer wise</h3><p class="note">Production, Mt. Plant-wise totals reported by JPC.</p><div class="ctl" style="margin-top:10px">${seg('pp',opts,per,'Period')}</div>`;
  keys.forEach(k=>{const S=D.production[k];let ent=D.producers.map(q=>[en(q),prodVal(S,q,per)]).filter(e=>e[1]!=null).sort((a,b)=>b[1]-a[1]);const tot=sum(ent.map(e=>e[1]));
   h+=`<h4 style="font:600 14px var(--sans);margin:14px 0 4px">${esc(k)}${ent.length?', total '+f1(tot):''}</h4>`+(ent.length?rankRows(ent,'--ink2'):'<p class="note">Not published for this period.</p>')});
  return h+'</div>'}
 
 function detail(p){const I=sum(p.import),E=sum(p.export),n=E-I,li=LM,lab=M[li];
  return `${st.t.from==='flow'?'<button class="back" data-act="backflow">← Back to steel flow</button>':''}<section class="sec"><h2>${esc(p.name)}</h2>
- <div class="ledger"><div><span><i style="background:var(--imp)"></i>Imports, ${lab}</span><b>${f1(p.import[li])}</b></div><div><span><i style="background:var(--exp)"></i>Exports, ${lab}</span><b>${f1(p.export[li])}</b></div><div><span>Imports, ${M[0]}–${lab}</span><b>${f1(I)}</b></div><div><span>Exports, ${M[0]}–${lab}</span><b>${f1(E)}</b></div><div><span>Net exports, ${M[0]}–${lab}</span><b class="${n>=0?'up':'dn'}">${sg(n)}</b></div></div></section>
+ <div class="ledger"><div><span><i style="background:var(--imp)"></i>Imports, ${lab}</span><b>${f1(p.import[li])}</b></div><div><span><i style="background:var(--exp)"></i>Exports, ${lab}</span><b>${f1(p.export[li])}</b></div><div><span>Imports, ${M[0]}–${lab}</span><b>${f1(I)}</b></div><div><span>Exports, ${M[0]}–${lab}</span><b>${f1(E)}</b></div><div><span>Net exports, ${M[0]}–${lab}</span><b class="${n>=0?'up':'dn'}">${sgm(n)}</b></div></div></section>
  <section class="sec"><h3>Month by month</h3><div class="leg"><span><i style="background:var(--imp)"></i>Imports</span><span><i style="background:var(--exp)"></i>Exports</span></div>${colChart(p)}</section>
  <section class="sec"><div class="row2e">${countryPanel(p)}${prodPanel(p)}</div></section>`}
 

@@ -1,6 +1,6 @@
 /* ---------- main: render loop and events ---------- */
 function render(){tabs();
- $('#issue').textContent=`${ISSUE} issue · India, FY 2026-27 · provisional · '000 tonnes unless stated`;
+ $('#issue').textContent=`${ISSUE} issue · India, FY 2026-27 · provisional · million tonnes (Mt) unless stated`;
  const v=R[st.view];$('#main').innerHTML=v();
  $('#foot').innerHTML=`Source: Joint Plant Committee (JPC) Monthly Report, ${ISSUE}, and earlier monthly and trade reports for April to ${PL[CUM].split('–')[1]||''}. JPC figures are provisional and are revised in later issues; single months here are differences of consecutive April-to-date reports. Estimates are labelled where they appear.`;
  document.title=document.title.split(' · ')[0]+' · '+ISSUE}

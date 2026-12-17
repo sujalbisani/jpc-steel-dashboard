@@ -3,9 +3,10 @@ const D=__DATA__,F=D.flow,P=D.products,M=D.months,$=(s,r)=>(r||document).querySe
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const sum=a=>a.reduce((x,y)=>x+y,0);
-const f0=n=>n==null?'–':Math.round(n).toLocaleString('en-IN');
-const f1=n=>n==null?'–':n.toLocaleString('en-IN',{maximumFractionDigits:1,minimumFractionDigits:Math.abs(n)<10&&n!==0?1:0});
-const fmt1=n=>n==null?'–':n.toLocaleString('en-IN',{maximumFractionDigits:1,minimumFractionDigits:1});
+/* all volumes are held in '000 t and shown in million tonnes (Mt); capacity and annualised figures are Mt a year (mtpa) */
+const mt=(n,d)=>n==null?'–':(n/1000).toLocaleString('en-IN',{minimumFractionDigits:d==null?3:d,maximumFractionDigits:d==null?3:d});
+const f0=n=>mt(n),f1=n=>mt(n),fmt1=n=>mt(n);
+const sgm=(n,d)=>n==null?'–':(n<0?'−':n>0?'+':'')+mt(Math.abs(n),d);
 const f2=n=>n==null?'–':(n/1000).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const sg=(n,d)=>(n<0?'−':n>0?'+':'')+Math.abs(n).toLocaleString('en-IN',{maximumFractionDigits:d||0,minimumFractionDigits:d||0});
 const pc=(a,b,d)=>b>0?(a/b*100).toLocaleString('en-IN',{maximumFractionDigits:d==null?1:d,minimumFractionDigits:d==null?1:d})+'%':'–';
@@ -38,7 +39,7 @@ document.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.clo
 /* ui helpers */
 function seg(act,opts,cur,label){return `<div class="seg" role="group" aria-label="${esc(label||act)}">`+opts.map(([k,l])=>`<button data-act="${act}" data-k="${esc(k)}" aria-pressed="${String(cur)===String(k)}">${l}</button>`).join('')+'</div>'}
 function dcell(v,base,unit){if(v==null||base==null||base===0)return '<td class="num mute">–</td>';
- const d=v-base,p=d/base*100,cls=Math.abs(p)<0.5?'mute':d>0?'up':'dn';return `<td class="num ${cls}">${sg(d)} <span class="sub">${sg(p,1)}%</span></td>`}
+ const d=v-base,p=d/base*100,cls=Math.abs(p)<0.5?'mute':d>0?'up':'dn';return `<td class="num ${cls}">${sgm(d)} <span class="sub">${sg(p,1)}%</span></td>`}
 function rankRows(entries,color){const mx=Math.max(...entries.map(e=>e[1]),1);
  return entries.map(([n,v])=>`<div class="rk" data-tip="${esc(n)}: ${f1(v)}"><span class="l">${esc(n)}</span><div class="t"><div class="f" style="width:${Math.max(v,0)/mx*100}%;background:var(${color})"></div></div><span class="v">${f1(v)}</span></div>`).join('')}
 function niceMax(mx){const e=Math.pow(10,Math.floor(Math.log10(mx||1)));return [1,2,2.5,5,10].map(k=>k*e).find(v=>v>=mx)||mx}

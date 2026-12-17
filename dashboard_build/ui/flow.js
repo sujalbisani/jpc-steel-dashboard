@@ -70,8 +70,8 @@ function wfSvg(S,aria){
    +`<text class="v" x="${x(Math.max(r.a,r.b))+6}" y="${y+h/2+4}">${isT?f2(r.v):(Math.abs(r.v)<5?'0.00':(r.v<0?'−':'+')+f2(Math.abs(r.v)))}</text>${gt==null?'':`<text class="lk" x="${W-14}" y="${y+h/2+4}" text-anchor="end">›</text>`}</g>`});
  return s+'</svg>'}
 function wfTable(S){const crude=S[0].v;
- return `<details><summary>Show as table</summary><div class="scroll"><table><thead><tr><th class="l">Step</th><th class="l">Type</th><th>Mt</th><th>'000 t</th><th>% of crude</th></tr></thead><tbody>`
- +S.map(r=>{const t=r.cls==='tot'||r.cls==='sub'||r.cls==='part';return `<tr><td>${t?'':'↳ '}${esc(r.label)}</td><td class="l">${CLS[r.cls]}</td><td class="num">${t?f2(r.v):(Math.abs(r.v)<5?'0.00':(r.v<0?'−':'+')+f2(Math.abs(r.v)))}</td><td class="num">${f0(r.v)}</td><td class="num">${pc(Math.abs(r.v),crude)}</td></tr>`}).join('')+`</tbody></table></div></details>`}
+ return `<details><summary>Show as table</summary><div class="scroll"><table><thead><tr><th class="l">Step</th><th class="l">Type</th><th>Mt</th><th>% of crude</th></tr></thead><tbody>`
+ +S.map(r=>{const t=r.cls==='tot'||r.cls==='sub'||r.cls==='part';return `<tr><td>${t?'':'↳ '}${esc(r.label)}</td><td class="l">${CLS[r.cls]}</td><td class="num">${t?f2(r.v):(Math.abs(r.v)<5?'0.00':(r.v<0?'−':'+')+f2(Math.abs(r.v)))}</td><td class="num">${pc(Math.abs(r.v),crude)}</td></tr>`}).join('')+`</tbody></table></div></details>`}
 R.flow=function(){
  const e=st.f.ent,p=st.f.per,Vv=F.v[e][p],g=k=>Vv[k]||0,pub=e==='All India'?F.pub[p]:null,cr=g('crude');
  const hf=pub&&pub.hrfeed!=null?pub.hrfeed:g('hrs')+g('hsm')+g('pipes')+g('cr'),cf=pub&&pub.crfeed!=null?pub.crfeed:g('gpgc')+g('elec')+g('tin')+g('tfs')+g('tmbp'),gf=pub&&pub.gpfeed!=null?pub.gpfeed:g('cc');
