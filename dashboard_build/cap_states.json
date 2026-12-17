@@ -1,0 +1,18 @@
+[{"state":"Maharashtra","unit":"'000 t a year","source":"Screenshot supplied by the dashboard owner (image_317.png), 'Segment-wise distribution'. Year and original publisher are not stated on the image.","rows":[
+["Raw material","Pellets",2,16000,"pellets"],
+["Raw material","Sinter",3,7487,null],
+["Raw material","Ferro alloys",8,306,null],
+["Iron making","Sponge iron",14,4720,"sponge"],
+["Iron making","Blast furnace",4,9224,"hotmetal"],
+["Crude steel","BOF",1,5000,null],
+["Crude steel","EAF",7,7704,null],
+["Crude steel","Induction furnace",65,8260,null],
+["Finished steel","Re-rolling",100,12929,null],
+["Finished steel","HR products",2,9500,"hr"],
+["Value added steel","CR products",13,8494,"cr"],
+["Value added steel","GP/GC products",9,5425,"gpgc"],
+["Value added steel","Colour coated products",8,2504,"cc"],
+["Value added steel","Tin plates",1,500,"tin"],
+["Value added steel","Pipes",28,3632,"pipes"],
+["Value added steel","Wire drawing",5,668,null]
+],"chain":[["hr","HR products"],["cr","CR products"],["gpgc","GP/GC products"],["cc","Colour coated products"]]}]

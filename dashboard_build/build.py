@@ -7,8 +7,8 @@ def monthly(lines):
         if num.match(lines[i]):
             j=i; v=[]
             while j<len(lines) and num.match(lines[j]): v.append(float(lines[j])); j+=1
-            if len(v)==6:
-                lab=' '.join(buf).upper(); buf=[]
+            if len(v)==7:
+                lab=' '.join(buf).upper().split("TONNES ")[-1]; lab=re.sub(r'^\d+\.\s*','',lab); buf=[]
                 out[lab]=v
             else: buf=[]
             i=j
@@ -18,39 +18,39 @@ def monthly(lines):
     return out
 M={}
 for f in('import','export'):
-    M[f]=monthly(r['monthly']['August'][f])
+    M[f]=monthly(r['monthly']['September'][f])
     print(f,list(M[f]))
 
 def pick(f,key):
     for k,v in M[f].items():
-        if key in k: return v[:5]
+        if k.startswith(key): return v[:6]
     raise KeyError(key)
-MON=["Apr","May","Jun","Jul","Aug"]
+MON=["Apr","May","Jun","Jul","Aug","Sep"]
 # product -> (monthly key, country-table column, kind)
 P=[("HRC","H.R.COILS","HR Coil/Strip","prod","Flat"),
    ("HR Sheet","H.R.SHEETS","HR Sheets","prod","Flat"),
-   ("HR Plate","4. PLATES","Plates","prod","Flat"),
+   ("HR Plate","PLATES","Plates","prod","Flat"),
    ("CR Coil","C.R.SHEETS","CR Coil/Sheets","prod","Flat"),
-   ("GP/GC (incl. BGL)","8. GP & GC","GP/GC (incl. Galvalume)","prod","Coated"),
+   ("GP/GC (incl. BGL)","GP & GC","GP/GC (incl. Galvalume)","prod","Coated"),
    ("PPGL/PPGI","COLOR COATED","GP/GC (incl. Galvalume)","prod","Coated"),
-   ("TMT / Bars & Rods","1. BARS","Bars & Rods","prod","Long"),
-   ("Angles & Structurals","2. STRUCTURALS","Structurals","prod","Long"),
-   ("Railway Materials","3. RLY","Rly Materials","prod","Long"),
+   ("TMT / Bars & Rods","BARS","Bars & Rods","prod","Long"),
+   ("Angles & Structurals","STRUCTURALS","Structurals","prod","Long"),
+   ("Railway Materials","RLY","Rly Materials","prod","Long"),
    ("Pig Iron","PIG IRON","Pig Iron","semi","Long"),
    ("Billets / Semis","BILLETS","Non-Alloy Semis","semi","Long"),
-   ("Pipes","13. PIPES","Pipes","prod","Flat"),
-   ("Electrical Sheets","10. ELEC","Elec Sheets","prod","Flat"),
-   ("Tin Plate","11. TINPLATE","Tin Plates","prod","Flat"),
+   ("Pipes","PIPES","Pipes","prod","Flat"),
+   ("Electrical Sheets","ELEC","Elec Sheets","prod","Flat"),
+   ("Tin Plate","TINPLATE","Tin Plates","prod","Flat"),
    ("Alloy & SS Non-Flat","ALLOY & SS NON","Alloy/Stainless","none","Long"),
 ]
-CUM=["April","May","June","July","August"]
+CUM=["April","May","June","July","August","September"]
 def countries(flow,col,kind):
     # monthly = diff of cumulative
-    names=[n for n in r['country']['August'][flow][kind] if n not in('TOTAL',)]
+    names=[n for n in r['country']['September'][flow][kind] if n not in('TOTAL',)]
     res={}
     for n in names:
         cum=[r['country'][m][flow][kind].get(n,{}).get(col,0.0) for m in CUM]
-        mon=[round(cum[0],1)]+[round(cum[i]-cum[i-1],1) for i in range(1,5)]
+        mon=[round(cum[0],1)]+[round(cum[i]-cum[i-1],1) for i in range(1,6)]
         res[n.title() if n not in('UAE','USA','U.K.') else n]=mon
     return res
 out={"months":MON,"products":[]}
@@ -114,9 +114,7 @@ def bnon(key):
 prod["Rebars (TMT)"]=bnon("rebar"); prod["Wire Rods"]=bnon("wire"); prod["Plain Rounds"]=bnon("plain")
 out["production"]=prod; out["producers"]=PR
 json.dump(out,open('data.json','w'))
-e=out["products"][2]; print(e['name'],e['import'],e['export']); print(list(e['export_countries'].items())[:3])
-for k in("Galvalume (BGL)","HR Plate (HSM)"):
-    print(k, {rm:(v['cum']['All India'],v['mon']['All India']) for rm,v in prod[k].items()})
+e=out["products"][2]; print(e['name'],e['import'],e['export'])
 print(len(json.dumps(out)))
 
 s=x['Summary_Production']
@@ -137,3 +135,7 @@ out['flow']=fb.build_flow(x,out['products'])
 json.dump(out,open('data.json','w'))
 print('flow added',len(json.dumps(out['flow'])))
 print('Rebars All India cum Aug',out['production']['Rebars (TMT)']['August 2026']['cum']['All India'])
+
+out['capacity']=json.load(open('cap_states.json',encoding='utf-8'))
+json.dump(out,open('data.json','w'))
+print('capacity states',[c['state'] for c in out['capacity']])

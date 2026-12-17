@@ -1,6 +1,14 @@
 import pymupdf, re, json, sys
 D = sys.argv[1]; OUT = sys.argv[2]
-MONTHS = ["April","May","June","July","August"]
+MONTHS = ["April","May","June","July","August","September"]
+import os
+def source(m):
+    """Trade Report PDF when there is one; otherwise the Monthly Report PDF (same country / month-wise tables, slightly different layout)."""
+    f=f"{D}/Trade Report - {m} 2026.pdf"
+    if os.path.exists(f): return f,False
+    for g in (f"{D}/Monthly_Report_-_{m}_2026 (1).pdf", f"{D}/Monthly_Report_-_{m}_2026.pdf", f"{D}/Monthly Report - {m} 2026.pdf"):
+        if os.path.exists(g): return g,True
+    raise FileNotFoundError(f)
 num = re.compile(r'^-?\d+\.\d+$')
 def lines(page): return [l.strip() for l in page.get_text().split('\n') if l.strip()]
 def rows(ls):
@@ -24,7 +32,7 @@ PROD_EXP=[p for p in PROD_IMP if p!="TMBP"]
 SEMI=["Finished Steel","Non-Alloy Semis","Alloy/SS Semis","Fittings","Melting Scrap","Pig Iron","Sponge Iron","Ferro Alloys","Misc","Grand Total"]
 res={"country":{}, "monthly":{}}
 for m in MONTHS:
-    d=pymupdf.open(f"{D}/Trade Report - {m} 2026.pdf")
+    src,is_mr=source(m); d=pymupdf.open(src)
     for flow in ("import","export"):
         res["country"].setdefault(m,{}).setdefault(flow,{"prod":{},"semi":{}})
     for pi in range(len(d)):
@@ -35,15 +43,16 @@ for m in MONTHS:
         if not flow: continue
         for name,vals in rows(ls):
             n=len(vals)
+            if is_mr and flow=='import' and n==len(PROD_IMP)+1: vals=vals[:-1]; n-=1   # Monthly Report adds a trailing 'Coated' column to the import table
             cols=PROD_IMP if flow=='import' else PROD_EXP
             if n==len(cols): res["country"][m][flow]["prod"][name]=dict(zip(cols,vals))
             elif n==len(SEMI): res["country"][m][flow]["semi"][name]=dict(zip(SEMI,vals))
-    # monthwise product table (Aug has Apr-Aug); take from each report: last-5 numbers rows
-    d_idx=None
+    # month-wise product table (Trade Report: 'Monthwise IMPORTS' page; Monthly Report: the 'CATEGORY | Apr- 26 ...' page of Chapter 3 / 4)
     for pi in range(len(d)):
         t=d[pi].get_text()
-        for flow,key in (("import","Monthwise IMPORTS"),("export","Month wise EXPORTS")):
-            if key in t:
+        for flow,key,chap in (("import","Monthwise IMPORTS","Import Reports"),("export","Month wise EXPORTS","Export Reports")):
+            hit = key in t if not is_mr else (chap in t[:200] and 'CATEGORY' in t and 'PIG IRON' in t and 'Apr-' in t and "Quantity" in t[:400])
+            if hit and flow not in res["monthly"].get(m,{}):
                 res["monthly"].setdefault(m,{})[flow]=[l.strip() for l in t.split('\n') if l.strip()]
 json.dump(res,open(OUT,'w'))
 for m in MONTHS:

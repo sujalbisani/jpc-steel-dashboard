@@ -4,9 +4,9 @@ import pandas as pd
 
 PR = ["SAIL", "RINL", "NSL", "TSL Group", "AM/NS (ESSAR)", "JSL(JSPL)", "JSW Group", "The Remaining Producers"]
 ENT = ["All India"] + PR
-RMS = ["May 2026", "June 2026", "July 2026", "August 2026"]          # reports that carry the producer x category tables
-PERIODS = [("c8", "Apr–Aug", "cum", 3), ("c7", "Apr–Jul", "cum", 2), ("c6", "Apr–Jun", "cum", 1), ("c5", "Apr–May", "cum", 0),
-           ("m8", "Aug", "mon", 3), ("m7", "Jul", "mon", 2), ("m6", "Jun", "mon", 1)]   # (key, label, kind, index into RMS)
+RMS = ["May 2026", "June 2026", "July 2026", "August 2026", "September 2026"]          # reports that carry the producer x category tables
+PERIODS = [("c9", "Apr–Sep", "cum", 4), ("c8", "Apr–Aug", "cum", 3), ("c7", "Apr–Jul", "cum", 2), ("c6", "Apr–Jun", "cum", 1), ("c5", "Apr–May", "cum", 0),
+           ("m9", "Sep", "mon", 4), ("m8", "Aug", "mon", 3), ("m7", "Jul", "mon", 2), ("m6", "Jun", "mon", 1)]   # (key, label, kind, index into RMS)
 
 PBC = {"crude": ("Semis", "Semis"), "fin": ("All Grades", "Total Finished Steel"), "flat": ("All Grades", "Total(Flat)"),
        "nonflat": ("All Grades", "Total(Non-Flat)"), "alloy_flat": ("Alloy", "Flat"), "ss_flat": ("Stainless", "Flat"),
@@ -99,18 +99,19 @@ def build_flow(x, products=()):
         for k in pcum:
             a = pcum[k].get(RMS[i]); p = pcum[k].get(RMS[i - 1]) if kind == "mon" else 0
             pub[pk][k] = None if a is None or p is None else a - p
-    # All-India import / export of the four flat stages, from the Trade Reports (monthly Apr..Aug, '000 t); same figures as JPC's consumption table
+    # All-India import / export of the four flat stages, from the Trade Reports (monthly Apr..Sep, '000 t); same figures as JPC's consumption table
     names = {"hr": "HRC", "cr": "CR Coil", "gp": "GP/GC (incl. BGL)", "cc": "PPGL/PPGI"}
-    idx = {"c8": range(0, 5), "c7": range(0, 4), "c6": range(0, 3), "c5": range(0, 2), "m8": [4], "m7": [3], "m6": [2]}
+    idx = {"c9": range(0, 6), "c8": range(0, 5), "c7": range(0, 4), "c6": range(0, 3), "c5": range(0, 2), "m9": [5], "m8": [4], "m7": [3], "m6": [2]}
     pm = {p["name"]: p for p in products}
     trade = {}
     for pk, r in idx.items():
         trade[pk] = {f"{k}_{f[0]}": round(sum(pm[n][f][i] for i in r), 1) for k, n in names.items() if n in pm for f in ("import", "export")}
-    return {"periods": [[k, l, kind] for k, l, kind, _ in PERIODS], "entities": ENT, "v": v, "pub": pub, "trade": trade}
+    nmon = {"c9": 6, "c8": 5, "c7": 4, "c6": 3, "c5": 2}
+    return {"periods": [[k, l, kind, nmon.get(k, 1)] for k, l, kind, _ in PERIODS], "entities": ENT, "v": v, "pub": pub, "trade": trade}
 
 
 if __name__ == "__main__":
     import os, shutil, tempfile, json
     x = load_book()
     f = build_flow(x)
-    a = f["v"]["All India"]["c8"]; print({k: a[k] for k in ("crude", "fin", "flat", "hr", "cr", "gpgc", "cc", "rebar", "wire", "plain", "others_b")}); print(f["pub"]["c8"], f["pub"]["m8"])
+    a = f["v"]["All India"]["c9"]; print({k: a[k] for k in ("crude", "fin", "flat", "hr", "cr", "gpgc", "cc", "rebar", "wire", "plain", "others_b")}); print(f["pub"]["c9"], f["pub"]["m9"])
